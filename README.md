@@ -13,7 +13,7 @@ Concurrent transactions must see consistent data without blocking each other unn
 - A process killed after the WAL fsync but before the in-memory publish recovers both keys of the transaction atomically.
 - Garbage collection keeps exactly the versions a long-running reader still needs, and reclaims them the moment it finishes.
 
-Project page: https://ravirs.github.io/snapshotdb/ · by [Ravindra Sawant](https://www.linkedin.com/in/ravindra-sawant-7164193/)
+Project page: https://ravirs.github.io/snapshotdb/ · by [Ravindra Sawant](https://www.linkedin.com/in/ravindra-sawant-7164193/) · [all my work](https://ravirs.github.io/)
 <!-- standalone:end -->
 
 ## Overview
@@ -57,6 +57,8 @@ serializable option is not SSI. See [docs/architecture.md](docs/architecture.md)
 | Storage & data systems | [Strata](https://github.com/ravirs/strata) · [Tidelog](https://github.com/ravirs/tidelog) · [Floe](https://github.com/ravirs/floe) · [Flint](https://github.com/ravirs/flint) · [Watermark](https://github.com/ravirs/watermark) · [Warden](https://github.com/ravirs/warden) |
 | AI infrastructure | [Nearline](https://github.com/ravirs/nearline) · [KVPager](https://github.com/ravirs/kvpager) · [Batchwise](https://github.com/ravirs/batchwise) · [Steadyhand](https://github.com/ravirs/steadyhand) · [Toolgate](https://github.com/ravirs/toolgate) |
 | Distributed systems | [Quorum](https://github.com/ravirs/quorum) · [Tandem](https://github.com/ravirs/tandem) · [Burrow](https://github.com/ravirs/burrow) |
+
+Everything else I build (iOS apps, ML/AI tools): **https://ravirs.github.io/**
 
 *Built with [Claude Code](https://claude.com/claude-code) as an AI pair programmer from a written spec, then reviewed and verified with the acceptance tests and benchmarks above.*
 <!-- series:end -->
