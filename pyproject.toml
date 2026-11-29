@@ -1,0 +1,13 @@
+[project]
+name = "mvccdb"
+version = "0.1.0"
+description = "MVCC key/value transactions: snapshot isolation, first-committer-wins, atomic WAL, GC, write-skew demo"
+requires-python = ">=3.11"
+dependencies = []          # standard library only
+
+[project.optional-dependencies]
+dev = ["pytest==8.4.2"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

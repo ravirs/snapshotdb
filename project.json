@@ -1,0 +1,152 @@
+{
+  "id": "13",
+  "name": "Database Transaction Engine",
+  "tagline": "MVCC key/value store: snapshot isolation, first-committer-wins, atomic checksummed WAL, GC, write-skew + optional serializable mode",
+  "track": "storage",
+  "track_order": 7,
+  "stack": "Python 3.11+ · threading · standard library",
+  "language": "python",
+  "loc_budget": 950,
+  "src": [
+    "src/mvccdb"
+  ],
+  "prd": "claudeprojects/13_database_transaction_engine.pdf",
+  "commands": {
+    "test": [
+      "{python}",
+      "-m",
+      "pytest",
+      "-q"
+    ],
+    "demo": [
+      "{python}",
+      "-m",
+      "mvccdb",
+      "demo"
+    ],
+    "bench": [
+      "{python}",
+      "benchmarks/bench.py",
+      "--quick"
+    ]
+  },
+  "requirements": [
+    {
+      "id": "FR-01",
+      "priority": "P0",
+      "title": "begin at global committed version; get/put/delete with read-your-writes and repeatable snapshot reads",
+      "tests": [
+        "T01"
+      ]
+    },
+    {
+      "id": "FR-02",
+      "priority": "P0",
+      "title": "Committed version chains; newest commit_ts <= snapshot; tombstones; uncommitted never visible",
+      "tests": [
+        "T01",
+        "T05"
+      ]
+    },
+    {
+      "id": "FR-03",
+      "priority": "P0",
+      "title": "Serialized commit validation, first-committer-wins, one commit ts, atomic publish, rollback",
+      "tests": [
+        "T02",
+        "T03"
+      ]
+    },
+    {
+      "id": "FR-04",
+      "priority": "P0",
+      "title": "One checksummed WAL frame per transaction, fsync before ack, ordered recovery, reject corrupt frame",
+      "tests": [
+        "T04"
+      ]
+    },
+    {
+      "id": "FR-05",
+      "priority": "P1",
+      "title": "Safe version GC by oldest snapshot, snapshot range scans, coarse serializable read/range validation",
+      "tests": [
+        "T05",
+        "T03"
+      ]
+    }
+  ],
+  "tests": {
+    "T01": "Repeatable read under concurrent commit; own writes visible; uncommitted invisible; rollback leaves nothing",
+    "T02": "Barrier-synchronized concurrent commits: same key -> exactly one conflict; disjoint keys -> both commit",
+    "T03": "Doctors-on-call write skew: invariant violated under SI (expected); serializable mode aborts one",
+    "T04": "Kill after WAL fsync before publish -> recovered atomically; torn frame ignored; mid-WAL corruption fails",
+    "T05": "Long reader pins versions through GC; reclaim after release; phantom behaviour under SI vs serializable"
+  },
+  "milestones": [
+    {
+      "id": "M1",
+      "title": "Transaction API and version visibility",
+      "requirements": [
+        "FR-01",
+        "FR-02"
+      ]
+    },
+    {
+      "id": "M2",
+      "title": "Conflict validation, WAL and recovery",
+      "requirements": [
+        "FR-03",
+        "FR-04"
+      ]
+    },
+    {
+      "id": "M3",
+      "title": "GC, write-skew scenario and benchmark",
+      "requirements": [
+        "FR-05"
+      ]
+    }
+  ],
+  "demo_script": [
+    "python -m mvccdb demo",
+    "Repeatable read while another transaction commits",
+    "Same-key conflict (lost update prevented)",
+    "Disjoint-key write skew under SI vs serializable",
+    "Crash after WAL fsync -> atomic recovery; long reader vs GC"
+  ],
+  "interview": [
+    {
+      "q": "What does snapshot isolation guarantee?",
+      "a": "Every transaction reads a consistent committed snapshot and two concurrent transactions cannot both commit writes to the same key (first committer wins)."
+    },
+    {
+      "q": "Why is SI not serializable?",
+      "a": "Write skew: two transactions read overlapping data but write disjoint keys, so no write-write conflict is detected, yet the combined result matches no serial order (doctors on call)."
+    },
+    {
+      "q": "How do you make a multi-key commit atomic?",
+      "a": "Write all of the transaction's writes as ONE checksummed log frame, fsync it, then install the versions and publish the commit timestamp; recovery replays only complete frames."
+    },
+    {
+      "q": "When can old versions be garbage collected?",
+      "a": "Keep the newest version at or below the oldest active snapshot plus everything newer; long-running readers pin history, so cap or monitor them."
+    },
+    {
+      "q": "How does SSI differ from this serializable mode?",
+      "a": "SSI tracks rw-antidependencies and aborts only dangerous structures; this mode conservatively aborts any transaction whose reads or scanned ranges changed - simpler, more aborts."
+    }
+  ],
+  "integrations": [
+    "06 LSM-tree as a storage layer"
+  ],
+  "limitations": [
+    "Single process, one global commit lock, no SQL/secondary indexes/deadlock manager",
+    "Serializable mode is optimistic read/range validation, not production SSI"
+  ],
+  "problem": "Concurrent transactions must see consistent data without blocking each other unnecessarily. This multiversion key/value store implements snapshot isolation, first-committer-wins conflicts and an atomic write-ahead log - and shows why snapshot isolation is not serializable.",
+  "highlights": [
+    "The classic doctors-on-call schedule violates its invariant under snapshot isolation (write skew) and is blocked by the optional serializable mode.",
+    "A process killed after the WAL fsync but before the in-memory publish recovers both keys of the transaction atomically.",
+    "Garbage collection keeps exactly the versions a long-running reader still needs, and reclaims them the moment it finishes."
+  ]
+}

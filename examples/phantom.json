@@ -1,0 +1,8 @@
+{"description": "T1 scans a range twice while T2 inserts into it: SI gives a stable snapshot; serializable aborts T1's write.",
+ "seed": {"room:101": "booked"},
+ "steps": [
+  {"tx": "T1", "op": "begin"}, {"tx": "T1", "op": "scan", "lo": "room:", "hi": "room;"},
+  {"tx": "T2", "op": "begin"}, {"tx": "T2", "op": "put", "key": "room:102", "value": "booked"}, {"tx": "T2", "op": "commit"},
+  {"tx": "T1", "op": "scan", "lo": "room:", "hi": "room;"},
+  {"tx": "T1", "op": "put", "key": "summary", "value": "1 room booked"}, {"tx": "T1", "op": "commit"}
+ ]}

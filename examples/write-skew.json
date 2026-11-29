@@ -1,0 +1,11 @@
+{"description": "Doctors on call: invariant 'at least one doctor on call'. Each tx checks both, then takes itself off call.",
+ "seed": {"alice": "on", "bob": "on"},
+ "invariant": "at_least_one_on_call",
+ "steps": [
+  {"tx": "T1", "op": "begin"}, {"tx": "T2", "op": "begin"},
+  {"tx": "T1", "op": "get", "key": "alice"}, {"tx": "T1", "op": "get", "key": "bob"},
+  {"tx": "T2", "op": "get", "key": "alice"}, {"tx": "T2", "op": "get", "key": "bob"},
+  {"tx": "T1", "op": "put", "key": "alice", "value": "off"},
+  {"tx": "T2", "op": "put", "key": "bob", "value": "off"},
+  {"tx": "T1", "op": "commit"}, {"tx": "T2", "op": "commit"}
+ ]}

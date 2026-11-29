@@ -1,0 +1,8 @@
+{"description": "Two read-modify-write increments of the same counter from one snapshot: first committer wins.",
+ "seed": {"counter": 10},
+ "steps": [
+  {"tx": "A", "op": "begin"}, {"tx": "B", "op": "begin"},
+  {"tx": "A", "op": "get", "key": "counter"}, {"tx": "B", "op": "get", "key": "counter"},
+  {"tx": "A", "op": "put", "key": "counter", "value": 11}, {"tx": "B", "op": "put", "key": "counter", "value": 11},
+  {"tx": "A", "op": "commit"}, {"tx": "B", "op": "commit"}
+ ]}
