@@ -148,5 +148,10 @@
     "The classic doctors-on-call schedule violates its invariant under snapshot isolation (write skew) and is blocked by the optional serializable mode.",
     "A process killed after the WAL fsync but before the in-memory publish recovers both keys of the transaction atomically.",
     "Garbage collection keeps exactly the versions a long-running reader still needs, and reclaims them the moment it finishes."
-  ]
+  ],
+  "brand": "SnapshotDB",
+  "slug": "snapshotdb",
+  "description": "MVCC transaction engine: snapshot isolation, the write-skew anomaly, a serializable mode",
+  "repo": "https://github.com/ravirs/snapshotdb",
+  "page": "https://ravirs.github.io/snapshotdb/"
 }

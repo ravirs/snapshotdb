@@ -1,13 +1,30 @@
-# 13 · Database Transaction Engine
+<!-- standalone:begin -->
+# SnapshotDB
 
+**MVCC transaction engine: snapshot isolation, the write-skew anomaly, a serializable mode.**
+
+[![ci](https://github.com/ravirs/snapshotdb/actions/workflows/ci.yml/badge.svg)](https://github.com/ravirs/snapshotdb/actions/workflows/ci.yml) [![page](https://img.shields.io/badge/page-snapshotdb-2a78d6)](https://ravirs.github.io/snapshotdb/) [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+Concurrent transactions must see consistent data without blocking each other unnecessarily. This multiversion key/value store implements snapshot isolation, first-committer-wins conflicts and an atomic write-ahead log - and shows why snapshot isolation is not serializable.
+
+**Highlights**
+
+- The classic doctors-on-call schedule violates its invariant under snapshot isolation (write skew) and is blocked by the optional serializable mode.
+- A process killed after the WAL fsync but before the in-memory publish recovers both keys of the transaction atomically.
+- Garbage collection keeps exactly the versions a long-running reader still needs, and reclaims them the moment it finishes.
+
+Project page: https://ravirs.github.io/snapshotdb/ · by [Ravindra Sawant](https://www.linkedin.com/in/ravindra-sawant-7164193/)
+<!-- standalone:end -->
+
+## Overview
 A miniature **multiversion** key/value database: snapshot isolation with first-committer-wins write-write conflict
 detection, one atomic checksummed WAL frame per transaction (fsync before ack), crash recovery, safe version GC
 bounded by the oldest active snapshot, snapshot range scans, and an optional coarse **serializable** mode that
-prevents the write-skew anomaly SI allows. PRD: `claudeprojects/13_database_transaction_engine.pdf`.
+prevents the write-skew anomaly SI allows. Built to a four-page product spec (requirements below).
 
 ## Quickstart
 ```bash
-cd projects/13-mvcc-transactions
+pip install -r requirements.txt
 PYTHONPATH=src python -m mvccdb demo
 PYTHONPATH=src python -m mvccdb scenario --file examples/write-skew.json --isolation snapshot
 PYTHONPATH=src python -m mvccdb scenario --file examples/write-skew.json --isolation serializable
@@ -31,3 +48,15 @@ WAL bytes, versions per key, GC reclamation and lock waits. No universal TPS tar
 ## Limitations
 Single process, one commit lock, no SQL, distributed transactions, secondary indexes or deadlock detection; the
 serializable option is not SSI. See [docs/architecture.md](docs/architecture.md).
+
+<!-- series:begin -->
+## More systems I've built from scratch
+
+| Area | Projects |
+|---|---|
+| Storage & data systems | [Strata](https://github.com/ravirs/strata) · [Tidelog](https://github.com/ravirs/tidelog) · [Floe](https://github.com/ravirs/floe) · [Flint](https://github.com/ravirs/flint) · [Watermark](https://github.com/ravirs/watermark) · [Warden](https://github.com/ravirs/warden) |
+| AI infrastructure | [Nearline](https://github.com/ravirs/nearline) · [KVPager](https://github.com/ravirs/kvpager) · [Batchwise](https://github.com/ravirs/batchwise) · [Steadyhand](https://github.com/ravirs/steadyhand) · [Toolgate](https://github.com/ravirs/toolgate) |
+| Distributed systems | [Quorum](https://github.com/ravirs/quorum) · [Tandem](https://github.com/ravirs/tandem) · [Burrow](https://github.com/ravirs/burrow) |
+
+*Built with [Claude Code](https://claude.com/claude-code) as an AI pair programmer from a written spec, then reviewed and verified with the acceptance tests and benchmarks above.*
+<!-- series:end -->
